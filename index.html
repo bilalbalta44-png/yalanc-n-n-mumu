@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Yalancının Mumu">
+    <title>Yalancının Mumu - Parti Oyunu</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+
+    <!-- Optional Web Fonts (falls back cleanly offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Self-contained, offline-ready stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Word & Question Database Modules -->
+    <script defer src="data/index.js"></script>
+    <script defer src="data/questions.js"></script>
+    <script defer src="data/ulasim.js"></script>
+    <script defer src="data/yiyecek.js"></script>
+    <script defer src="data/hayvanlar.js"></script>
+    <script defer src="data/teknoloji.js"></script>
+    <script defer src="data/meslekler.js"></script>
+    <script defer src="data/esyalar.js"></script>
+    <script defer src="data/cografya.js"></script>
+    <script defer src="data/sinema.js"></script>
+    <script defer src="data/spor.js"></script>
+    <script defer src="data/doga.js"></script>
+    <script defer src="data/nsfw.js"></script>
+
+    <!-- Application Modules -->
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/effects.js"></script>
+    <script defer src="js/sharecard.js"></script>
+    <script defer src="js/wakelock.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/studio.js"></script>
+    <script defer src="js/state.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/app.js"></script>
+</head>
+<body>
+
+    <!-- Ambient Glowing Background Lights & Floating Embers -->
+    <div class="bg-glow bg-glow--top" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow--bottom" aria-hidden="true"></div>
+    <div id="ambient-embers" class="ambient-embers" aria-hidden="true"></div>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">🕯️</span>
+                <h1 class="brand-title">YALANCININ MUMU</h1>
+            </div>
+            <div class="header-actions">
+                <span id="game-status-badge" class="status-badge">Lobi</span>
+                <button type="button" id="btn-how-to-play" class="icon-btn" aria-label="Nasıl Oynanır?" title="Nasıl Oynanır?">?</button>
+                <button type="button" id="btn-scoreboard" class="icon-btn icon-btn--gold hidden" aria-label="Skor Tablosu" title="Skor Tablosu">🏆</button>
+                <button type="button" id="btn-mute" class="icon-btn" aria-label="Sesi Kapat" title="Sesi Kapat">
+                    <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="icon-svg hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                    </svg>
+                </button>
+                <button type="button" id="btn-abort-game" class="icon-btn icon-btn--danger hidden" aria-label="Lobiye Dön" title="Lobiye Dön">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="app-main">
+
+        <!-- 1. LOBBY SCREEN -->
+        <section id="screen-lobby" class="screen">
+            <div class="section-intro">
+                <div id="lobby-candle-slot"></div>
+                <h2 class="heading-xl">Oyun Masası</h2>
+                <p class="subtitle">Oyuncuları ekleyin, kategorileri ve oyun modunu ayarlayın.</p>
+            </div>
+
+            <!-- PWA Install Banner (shown automatically when installable) -->
+            <div id="install-banner" class="install-banner hidden">
+                <div class="install-banner-text">
+                    <strong>📲 Uygulama Olarak Yükle</strong>
+                    <span>İnternetsiz, tam ekran ve hızlı oyna</span>
+                </div>
+                <button type="button" id="btn-install-pwa" class="btn btn--primary btn--sm">Yükle</button>
+            </div>
+
+            <!-- Add Player Form -->
+            <form id="form-add-player" class="add-player-form">
+                <input type="text" id="input-player-name" class="text-input" placeholder="Oyuncu adı yazın..." maxlength="24" autocomplete="off">
+                <button type="submit" class="btn btn--primary btn-shimmer">
+                    <span>Ekle</span>
+                    <span>+</span>
+                </button>
+            </form>
+
+            <!-- Players List Container -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps">Oyuncular (En Az 3)</span>
+                    <div class="panel-header-actions">
+                        <button type="button" id="btn-reset-scores" class="btn-link btn-link--purple hidden">Skor Sıfırla</button>
+                        <button type="button" id="btn-clear-players" class="btn-link btn-link--muted hidden">Temizle</button>
+                        <span id="player-count" class="pill pill--pink">0 Oyuncu</span>
+                    </div>
+                </div>
+                <div id="players-list" class="players-list">
+                    <div class="empty-state">Henüz oyuncu eklenmedi.</div>
+                </div>
+            </div>
+
+            <!-- Game Mode Switcher (Kelime Modu vs Soru Modu) -->
+            <div class="mode-switcher" role="tablist" aria-label="Oyun Modu">
+                <button type="button" id="tab-mode-word" class="mode-tab is-active" role="tab" aria-selected="true">
+                    <span>🕯️</span>
+                    <span>Kelime Modu</span>
+                </button>
+                <button type="button" id="tab-mode-question" class="mode-tab mode-tab--question" role="tab" aria-selected="false">
+                    <span>❓</span>
+                    <span>Soru Modu</span>
+                </button>
+            </div>
+
+            <!-- Categories Selection (Word Mode) -->
+            <div id="panel-word-categories" class="panel">
+                <div class="panel-header">
+                    <span class="label-caps label-caps--purple">Kategoriler</span>
+                    <div class="panel-header-actions">
+                        <button type="button" id="btn-open-studio" class="btn-link btn-link--purple">✨ Özel Paketler</button>
+                        <button type="button" id="btn-toggle-all-categories" class="btn-link">Tümünü Seç/Kaldır</button>
+                    </div>
+                </div>
+                <div id="categories-container" class="categories-grid"></div>
+                <div class="category-footer">
+                    <span id="category-word-count" class="category-summary">0 kategori • 0 kelime</span>
+                    <span class="category-summary">+18 isteğe bağlı</span>
+                </div>
+            </div>
+
+            <!-- Question Packs Selection (Question Mode - Dedicated Area!) -->
+            <div id="panel-question-packs" class="panel hidden">
+                <div class="panel-header">
+                    <span class="label-caps label-caps--purple">❓ Soru Paketleri</span>
+                    <span class="pill pill--purple">Tuzak Soru Modu</span>
+                </div>
+                <div class="question-mode-banner">
+                    <strong>Nasıl İşler?</strong> Herkes kendi gizli sorusunu okuyup cevabını söyler — ama sahtekarın sorusu farklıdır ve bunu bilmez! Sonra gerçek soru açılır, absürt cevap veren yakalanır.
+                </div>
+                <div id="question-packs-container" class="categories-grid"></div>
+                <div class="category-footer">
+                    <span id="question-pack-count" class="category-summary">0 paket • 0 soru çifti</span>
+                    <span class="category-summary">+18 isteğe bağlı</span>
+                </div>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="panel">
+                <!-- 5-Step Difficulty Slider (Word Mode Only) -->
+                <div id="setting-word-difficulty" class="setting-group">
+                    <div class="panel-header">
+                        <label for="slider-difficulty" class="setting-label">İpucu Zorluğu (Sahtekar İçin)</label>
+                        <span id="difficulty-label" class="pill pill--emerald">Kolay</span>
+                    </div>
+                    <input type="range" id="slider-difficulty" class="range-slider" min="1" max="5" value="1" step="1">
+                    <div class="range-ticks">
+                        <span>Kolay</span>
+                        <span>Orta</span>
+                        <span>Zor</span>
+                        <span class="is-ultra">Ultra 🔥</span>
+                        <span>Saf 💀</span>
+                    </div>
+                </div>
+
+                <!-- Timer & Match Mode -->
+                <div class="setting-grid-2">
+                    <div class="setting-group">
+                        <label for="select-timer" class="setting-label">Tartışma Süresi</label>
+                        <select id="select-timer" class="select-input">
+                            <option value="1">1 Dakika</option>
+                            <option value="2" selected>2 Dakika</option>
+                            <option value="3">3 Dakika</option>
+                            <option value="5">5 Dakika</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="select-match-mode" class="setting-label">Maç Modu</label>
+                        <select id="select-match-mode" class="select-input">
+                            <option value="free" selected>Serbest Oyun</option>
+                            <option value="rounds-3">3 Turluk Maç</option>
+                            <option value="rounds-5">5 Turluk Maç</option>
+                            <option value="rounds-7">7 Turluk Maç</option>
+                            <option value="points-10">10 Puan Hedefi 🏆</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Toggle Switches -->
+                <div id="setting-show-category-row" class="toggle-row">
+                    <div class="toggle-text">
+                        <label for="toggle-show-category" class="setting-label">Rol Kartında Kategoriyi Göster</label>
+                        <span class="toggle-hint">Çoklu kategoride sahtekara bağlam sağlar</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-show-category" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div class="toggle-text">
+                        <label for="toggle-paranoia" class="setting-label">Paranoya Modu 👁️</label>
+                        <span class="toggle-hint">Turların %15'inde herkes masum veya herkes sahtekar!</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-paranoia">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div class="toggle-text">
+                        <label for="toggle-hold-reveal" class="setting-label">Basılı Tutarak Gör 👆</label>
+                        <span class="toggle-hint">Parmağını çekince gizli rol anında kapanır</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-hold-reveal" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Start Game Button -->
+            <button type="button" id="btn-start-game" disabled class="btn btn--primary btn--hero btn--full btn-shimmer">
+                Oyunu Başlat
+            </button>
+        </section>
+
+        <!-- 2. CUSTOM CATEGORY & WORD STUDIO -->
+        <section id="screen-studio" class="screen hidden">
+            <div class="panel-header">
+                <button type="button" id="btn-studio-back" class="btn btn--ghost btn--sm">← Lobiye Dön</button>
+                <span class="pill pill--purple">✨ Kelime Atölyesi</span>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps label-caps--purple">Yeni Özel Kategori Oluştur</span>
+                    <button type="button" id="btn-toggle-import" class="btn-link">📦 Koddan İçe Aktar</button>
+                </div>
+
+                <div id="studio-icon-picker" class="icon-picker"></div>
+
+                <form id="form-create-cat" class="add-player-form">
+                    <input type="text" id="input-cat-name" class="text-input text-input--sm" placeholder="Örn: Bizim Ekip, Ofis Esprileri..." maxlength="32" autocomplete="off">
+                    <button type="submit" class="btn btn--primary btn--sm">Oluştur</button>
+                </form>
+
+                <!-- JSON Import Box -->
+                <div id="studio-import-box" class="setting-group hidden">
+                    <textarea id="input-import-json" class="textarea-input font-mono" placeholder='Arkadaşından gelen paket JSON kodunu buraya yapıştır...'></textarea>
+                    <button type="button" id="btn-do-import" class="btn btn--secondary btn--sm">Paketi İçe Aktar</button>
+                </div>
+            </div>
+
+            <!-- Existing Custom Categories -->
+            <div class="panel">
+                <span class="label-caps">Özel Kategorilerin</span>
+                <div id="studio-cat-list" class="studio-cat-list"></div>
+            </div>
+
+            <!-- Active Custom Category Word Editor -->
+            <div id="studio-editor-panel" class="panel hidden">
+                <div class="panel-header">
+                    <strong id="studio-active-cat-title" class="heading-md"></strong>
+                    <div class="panel-header-actions">
+                        <button type="button" id="btn-export-cat" class="btn btn--ghost btn--sm" title="Paketi Kopyala">📋 Paylaş</button>
+                        <button type="button" id="btn-rename-cat" class="btn btn--ghost btn--sm" title="Yeniden Adlandır">✏️</button>
+                        <button type="button" id="btn-delete-cat" class="btn btn--danger-soft btn--sm" title="Kategoriyi Sil">🗑️</button>
+                    </div>
+                </div>
+
+                <form id="form-studio-word" class="setting-group">
+                    <div class="panel-header">
+                        <span id="studio-word-mode-label" class="label-caps label-caps--purple">Yeni Kelime Ekle</span>
+                        <button type="button" id="btn-cancel-word-edit" class="btn-link btn-link--muted hidden">Vazgeç</button>
+                    </div>
+                    <input type="text" id="input-word-text" class="text-input text-input--sm" placeholder="Gizli Kelime * (zorunlu)" maxlength="48" autocomplete="off">
+                    <div class="studio-form-grid">
+                        <input type="text" id="input-word-easy" class="text-input text-input--sm" placeholder="Kolay ipucu (opsiyonel)" maxlength="48" autocomplete="off">
+                        <input type="text" id="input-word-medium" class="text-input text-input--sm" placeholder="Orta ipucu" maxlength="48" autocomplete="off">
+                        <input type="text" id="input-word-hard" class="text-input text-input--sm" placeholder="Zor ipucu" maxlength="48" autocomplete="off">
+                        <input type="text" id="input-word-ultra" class="text-input text-input--sm" placeholder="Ultra ipucu" maxlength="48" autocomplete="off">
+                    </div>
+                    <button type="submit" id="btn-save-word" class="btn btn--primary btn--sm btn--full">Kelimeyi Ekle +</button>
+                </form>
+
+                <div class="panel-header">
+                    <span class="label-caps">Kelimeler</span>
+                    <span id="studio-word-count" class="pill pill--pink">0 Kelime</span>
+                </div>
+                <div id="studio-word-list" class="studio-word-list"></div>
+            </div>
+        </section>
+
+        <!-- 3. HOT-SEAT PASS SCREEN (ROLE, VOTING & LAST CHANCE) -->
+        <section id="screen-pass" class="screen screen--centered hidden">
+            <div class="device-badge" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" class="device-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div class="section-intro">
+                <span id="pass-badge" class="pill pill--pink pill--uppercase">Cihazı Devret</span>
+                <span id="pass-progress" class="progress-hint">1 / 3</span>
+                <h2 id="pass-player-name" class="heading-player">Oyuncu Adı</h2>
+            </div>
+            <p id="pass-instruction" class="pass-instruction">
+                Cihazı yukarıda adı yazan oyuncuya verin. Hazır olduğunda butona tıklasın.
+            </p>
+            <button type="button" id="btn-goto-reveal" class="btn btn--primary btn--full btn-shimmer">
+                Rolümü Görmeye Hazırım →
+            </button>
+        </section>
+
+        <!-- 4. ROLE REVEAL SCREEN (HOLD-TO-REVEAL + FALLBACK TOGGLE) -->
+        <section id="screen-reveal" class="screen screen--centered hidden">
+            <div class="section-intro">
+                <span class="subtitle">Gizli Bilgi Ekranı</span>
+                <h2 id="reveal-player-title" class="heading-md"></h2>
+            </div>
+
+            <!-- Role Card with Blur & Cover Prompt -->
+            <div id="role-card" class="role-card">
+                <div class="role-cover-prompt">
+                    <span class="role-cover-icon">🕯️</span>
+                    <span id="role-cover-label" class="role-cover-label">Görmek için basılı tut</span>
+                </div>
+                <div id="role-blur-overlay" class="blur-secret">
+                    <div id="role-content" class="role-content"></div>
+                </div>
+            </div>
+
+            <!-- Hold-to-Reveal Button -->
+            <button type="button" id="btn-hold-reveal" class="hold-trigger-btn">
+                <span>👆</span>
+                <span>Rolü Görmek İçin Basılı Tut</span>
+            </button>
+
+            <!-- Classic Toggle Fallback Button -->
+            <button type="button" id="btn-toggle-reveal" class="btn btn--secondary btn--full hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span id="toggle-btn-text">Rolü Göster / Aç</span>
+            </button>
+
+            <button type="button" id="btn-switch-reveal-mode" class="btn-link btn-link--muted">
+                Tıklayarak aç/kapa moduna geç
+            </button>
+
+            <p id="reveal-hint" class="reveal-hint">Devam etmeden önce rolünü gör.</p>
+
+            <!-- Next Player Button -->
+            <button type="button" id="btn-next-player" disabled class="btn btn--primary btn--full btn-shimmer">
+                Gizle ve Devam Et →
+            </button>
+        </section>
+
+        <!-- 5. ACTIVE TIMER / DISCUSSION SCREEN -->
+        <section id="screen-timer" class="screen screen--centered hidden">
+            <div class="section-intro">
+                <span class="pill pill--purple pill--uppercase">Tartışma &amp; İpucu Zamanı</span>
+                <h2 id="timer-heading" class="heading-md">Herkes Sırayla İpucunu Versin!</h2>
+            </div>
+
+            <div id="starter-callout" class="starter-callout"></div>
+
+            <!-- Question Mode Real Question Reveal Box -->
+            <div id="question-reveal-panel" class="question-reveal-panel hidden">
+                <span class="pill pill--purple pill--uppercase">❓ Soru Modu</span>
+                <p id="question-reveal-prompt" class="subtitle">Önce herkes kendi sorusunun cevabını yüksek sesle söylesin, sonra gerçek soruyu açın!</p>
+                <p id="question-reveal-text" class="question-reveal-text hidden"></p>
+                <button type="button" id="btn-reveal-real-question" class="btn btn--primary btn--sm btn-shimmer">
+                    🔓 Gerçek Soruyu Herkese Aç!
+                </button>
+            </div>
+
+            <div id="timer-box" class="timer-box">
+                <div id="timer-display" class="timer-display font-mono">02:00</div>
+                <p class="subtitle">Süre dolunca zil çalacak ve oylamaya geçilecektir.</p>
+                <button type="button" id="btn-add-30s" class="btn btn--ghost btn--sm">+30 sn Ekle</button>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" id="btn-pause-timer" class="btn btn--secondary">⏸ Duraklat</button>
+                <button type="button" id="btn-skip-timer" class="btn btn--ghost">Oylamaya Geç →</button>
+            </div>
+        </section>
+
+        <!-- 6. RUNOFF DEFENSE SCREEN (TIE-BREAKER) -->
+        <section id="screen-runoff" class="screen screen--centered hidden">
+            <div class="section-intro">
+                <span class="pill pill--amber pill--uppercase">⚖️ Oylar Eşit Çıktı!</span>
+                <h2 class="heading-lg">Son Savunma Zamanı</h2>
+                <p class="subtitle">Aşağıdaki şüpheliler 20 saniye içinde kendilerini savunsun, ardından 2. oylama başlayacak!</p>
+            </div>
+
+            <div id="runoff-suspects" class="suspect-pills"></div>
+
+            <div id="runoff-box" class="timer-box">
+                <div id="runoff-timer-display" class="timer-display font-mono">00:20</div>
+                <div class="countdown-bar">
+                    <div id="runoff-bar-fill" class="countdown-bar-fill" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" id="btn-accept-tie" class="btn btn--ghost">Eşitliği Kabul Et</button>
+                <button type="button" id="btn-start-runoff-vote" class="btn btn--amber btn-shimmer">2. Oylamayı Başlat →</button>
+            </div>
+        </section>
+
+        <!-- 7. VOTING SCREEN -->
+        <section id="screen-voting" class="screen screen--centered hidden">
+            <div class="section-intro">
+                <span id="voting-phase-badge" class="pill pill--rose pill--uppercase">Oylama Fazı</span>
+                <span id="voting-progress" class="progress-hint">1 / 3</span>
+                <h2 class="heading-lg">Mumu Söndürülecek Sahtekar Kim?</h2>
+                <p class="subtitle">Oy kullanan: <strong id="voter-name" class="summary-val--word"></strong></p>
+            </div>
+
+            <div id="voting-options" class="voting-options"></div>
+        </section>
+
+        <!-- 8. LAST CHANCE SCREEN (FAKER WORD GUESS) -->
+        <section id="screen-last-chance" class="screen screen--centered hidden">
+            <div class="section-intro">
+                <span class="pill pill--amber pill--uppercase">🎯 Sahtekarın Son Şansı!</span>
+                <h2 id="last-chance-faker-name" class="heading-lg">Sahtekar</h2>
+                <p id="last-chance-context" class="subtitle"></p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps label-caps--amber">Gizli Kelimeyi Bil, Oyunu Çal!</span>
+                    <span id="last-chance-timer-display" class="pill pill--rose font-mono">00:20</span>
+                </div>
+                <div class="countdown-bar">
+                    <div id="last-chance-bar-fill" class="countdown-bar-fill" style="width: 100%"></div>
+                </div>
+
+                <!-- 6-Option Choice Grid -->
+                <div id="last-chance-choices" class="choice-grid"></div>
+
+                <!-- Free-text fallback for tiny custom categories -->
+                <form id="last-chance-form" class="add-player-form hidden">
+                    <input type="text" id="last-chance-input" class="text-input" placeholder="Gizli kelimeyi yaz..." autocomplete="off">
+                    <button type="submit" class="btn btn--amber">Tahmin Et</button>
+                </form>
+            </div>
+
+            <button type="button" id="btn-last-chance-surrender" class="btn btn--ghost btn--full">
+                Bilmiyorum / Pas Geç
+            </button>
+        </section>
+
+        <!-- 9. RESULT SCREEN -->
+        <section id="screen-result" class="screen screen--centered hidden">
+            <div id="result-header-box" class="result-banner">
+                <div id="result-candle-slot"></div>
+                <h2 id="result-title" class="result-title"></h2>
+                <p id="result-desc" class="result-desc"></p>
+            </div>
+
+            <div class="panel summary-list">
+                <div class="summary-row">
+                    <span class="summary-label">Kategori / Paket:</span>
+                    <strong id="result-category" class="summary-val--cat"></strong>
+                </div>
+                <div class="summary-row">
+                    <span id="result-word-label" class="summary-label">Gerçek Kelime:</span>
+                    <strong id="result-real-word" class="summary-val--word"></strong>
+                </div>
+                <div class="summary-row">
+                    <span id="result-hint-label" class="summary-label">Sahtekara Verilen İpucu:</span>
+                    <strong id="result-hint-word" class="summary-val--hint"></strong>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Gerçek Sahtekar:</span>
+                    <strong id="result-faker-name" class="summary-val--faker"></strong>
+                </div>
+                <div id="result-guess-row" class="summary-row hidden">
+                    <span class="summary-label">Son Şans Tahmini:</span>
+                    <strong id="result-guess-val" class="summary-val--hint"></strong>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps">Oy Dağılımı</span>
+                </div>
+                <div id="vote-breakdown" class="vote-breakdown"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps label-caps--amber">🏆 Skor Tablosu</span>
+                    <span id="result-round-meta" class="pill pill--purple">Tur 1</span>
+                </div>
+                <div id="result-leaderboard" class="leaderboard-list"></div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" id="btn-restart" class="btn btn--ghost">Lobiye Dön</button>
+                <button type="button" id="btn-quick-restart" class="btn btn--primary btn-shimmer">Sonraki Tur →</button>
+            </div>
+
+            <button type="button" id="btn-result-share-card" class="btn btn--share-card btn--full btn-shimmer">
+                📸 Skor Kartını Görsel Olarak İndir
+            </button>
+
+            <button type="button" id="btn-finish-match" class="btn-link btn-link--purple hidden">
+                🏆 Maçı Bitir ve Podyumu Gör
+            </button>
+        </section>
+
+        <!-- 10. MATCH PODIUM SCREEN -->
+        <section id="screen-podium" class="screen screen--centered hidden">
+            <div class="section-intro">
+                <div id="podium-candle-slot"></div>
+                <span class="pill pill--amber pill--uppercase">🏆 Maç Tamamlandı!</span>
+                <h2 class="heading-xl">Gecenin Şampiyonları</h2>
+                <p id="podium-subtitle" class="subtitle"></p>
+            </div>
+
+            <div id="podium-stage" class="podium-stage"></div>
+
+            <!-- Funny Argo Match Awards -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps label-caps--amber">🔥 Gecenin Unvanları</span>
+                    <button type="button" id="btn-toggle-argo-awards" class="btn-link">🔥 +18 Argo: Açık</button>
+                </div>
+                <div id="podium-awards" class="awards-grid"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="label-caps">Final Sıralaması</span>
+                </div>
+                <div id="podium-leaderboard" class="leaderboard-list"></div>
+            </div>
+
+            <button type="button" id="btn-podium-share-card" class="btn btn--share-card btn--full btn-shimmer">
+                📸 Skor Kartını İndir / Paylaş (Zayre)
+            </button>
+
+            <div class="btn-row">
+                <button type="button" id="btn-podium-lobby" class="btn btn--ghost">Lobiye Dön</button>
+                <button type="button" id="btn-podium-new-match" class="btn btn--primary btn-shimmer">Aynı Ekiple Yeni Maç 🔥</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+        <p class="footer-title">Yalancının Mumu &bull; Parti Oyunu</p>
+        <p class="font-handwriting footer-sign">zayre</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="ym-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Custom Alert / Confirm Modal -->
+    <div id="modal-message" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+        <div class="modal-card">
+            <div id="modal-text" class="modal-text"></div>
+            <div class="modal-actions">
+                <button type="button" id="modal-cancel" class="btn btn--ghost hidden">Vazgeç</button>
+                <button type="button" id="modal-close" class="btn btn--primary">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- How-to-Play Interactive Guide Modal -->
+    <div id="modal-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Nasıl Oynanır?">
+        <div class="modal-card guide-card">
+            <div class="panel-header">
+                <span class="pill pill--purple pill--uppercase">📖 Nasıl Oynanır?</span>
+                <button type="button" id="btn-guide-close-x" class="icon-btn" aria-label="Kapat">✕</button>
+            </div>
+
+            <div class="guide-step-head">
+                <div id="guide-step-icon" class="guide-icon-box">🕯️</div>
+                <div>
+                    <h3 id="guide-step-title" class="guide-step-title"></h3>
+                    <p id="guide-step-sub" class="guide-step-sub"></p>
+                </div>
+            </div>
+
+            <ul id="guide-step-points" class="guide-points"></ul>
+
+            <div id="guide-dots" class="guide-dots"></div>
+
+            <div class="modal-actions">
+                <button type="button" id="btn-guide-prev" class="btn btn--ghost">← Önceki</button>
+                <button type="button" id="btn-guide-next" class="btn btn--primary">Sonraki →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scoreboard Quick Modal -->
+    <div id="modal-scoreboard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Skor Tablosu">
+        <div class="modal-card">
+            <div class="panel-header">
+                <strong class="heading-md">🏆 Skor Tablosu</strong>
+                <span id="score-modal-meta" class="pill pill--purple">Serbest</span>
+            </div>
+            <div id="score-modal-list" class="leaderboard-list"></div>
+            <button type="button" id="score-modal-close" class="btn btn--primary btn--sm btn--full">Kapat</button>
+        </div>
+    </div>
+
+</body>
+</html>
